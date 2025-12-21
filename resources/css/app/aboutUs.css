@@ -1,0 +1,35 @@
+  :root {
+      --al-maher-blue: #003f5c;
+      --al-maher-green: #009688;
+      --al-maher-light-green: #f0f9f8;
+      --text-dark: #1a202c;
+  }
+
+  * {
+      font-family: 'Tajawal', sans-serif;
+      scroll-behavior: smooth;
+  }
+
+  body {
+      background-color: #ffffff;
+      color: var(--text-dark);
+  }
+
+  .brand-text {
+      color: var(--al-maher-green);
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+      color: var(--al-maher-green);
+  }
+
+  .team-card img {
+      filter: grayscale(80%);
+      transition: all 0.4s ease;
+  }
+
+  .team-card:hover img {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+  }

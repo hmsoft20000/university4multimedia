@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@config "../../../tailwind.config.js";
+
+/* ============================================= */
+/*               1. Contact Form                 */
+/* ============================================= */
+.form-input {
+    @apply w-full px-4 py-2.5 border border-gray-300 rounded-md bg-white text-gray-800;
+    @apply transition-all duration-200;
+}
+
+.form-input::placeholder {
+    @apply text-gray-400;
+}
+
+.form-input:focus {
+    @apply outline-none ring-2 ring-green-500/50 border-green-500;
+}
+
+/* Style for disabled submit button during form submission */
+#submit-btn:disabled {
+    cursor: not-allowed;
+    background-color: #007a70;
+    /* Slightly darker/desaturated green */
+    opacity: 0.8;
+}
+
+/* Make the spinner inside the button spin */
+#submit-btn:disabled i {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================= */
+/*             2. Contact Info & Map             */
+/* ============================================= */
+
+/* Social media icon circles */
+.social-icon {
+    @apply w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600;
+    @apply transition-all duration-300 ease-in-out;
+}
+
+.social-icon:hover {
+    @apply bg-al-maher-green text-white -translate-y-1 shadow-md;
+}
+
+/* Grayscale effect for the map */
+.map-container iframe {
+    filter: grayscale(1);
+    transition: filter 0.4s ease-in-out;
+}
+
+.map-container:hover iframe {
+    filter: grayscale(0);
+}

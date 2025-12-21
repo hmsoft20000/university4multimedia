@@ -2,9 +2,9 @@
 
 
 if (!function_exists('successResponse')) {
-    function successResponse(string $message = "", $data = [], $code = 200, $with = [], $pagination = null)
+    function successResponse(string $message = "", $data = [], $stateCode = 200, $with = [], $pagination = null)
     {
-        return _response($message, $data, [], $code, true, $with, $pagination);
+        return _response($message, $data, [], $stateCode, true, $with, $pagination);
     }
 }
 

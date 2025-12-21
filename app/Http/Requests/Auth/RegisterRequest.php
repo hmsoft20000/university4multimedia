@@ -18,7 +18,7 @@ class RegisterRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.register.messages');
+        return trans('auth.register.messages');
     }
 
     /**
@@ -32,31 +32,19 @@ class RegisterRequest extends MyRequest
         $rules = [
             'first_name' => ['required', 'string', 'max:255', $name_validation_rule],
             'last_name' => ['required', 'string', 'max:255', $name_validation_rule],
-            // 'first_name' => ['required', 'string', 'max:255'],
-            // 'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'mobile' => ['required', 'string', 'unique:users,mobile'], // Validate uniqueness on the full number
+            'address' => ['string'],
+            'email' => ['sometimes', 'string', 'email', 'max:255', 'unique:users,email'],
+            'mobile' => [
+                'required',
+                'string',
+                'unique:users,mobile',
+                'phone:INTERNATIONAL'
+            ], // Validate uniqueness on the full number
             'password' => [
                 'required',
-                'uncompromised',
-                // 'min:8',
-                // 'regex:/[a-z]/',      // يجب أن تحتوي على حروف صغيرة على الأقل
-                // 'regex:/[A-Z]/',      // يجب أن تحتوي على حروف كبيرة على الأقل
-                // 'regex:/[0-9]/',      // يجب أن تحتوي على أرقام على الأقل
-                // 'regex:/[@$!%*?&]/',  // يجب أن تحتوي على رمز واحد على الأقل
             ],
-            //'password' => ['required', 'min:8'], // Example: Password::defaults()
-            // 'password' => [
-            //     'required',
-            //     Password::min(8) // يجب ألا تقل عن 8 أحرف
-            //         ->letters()     // يجب أن تحتوي على حروف
-            //         ->mixedCase()   // يجب أن تحتوي على حروف كبيرة وصغيرة (Uppercase & Lowercase)
-            //         ->numbers()     // يجب أن تحتوي على أرقام
-            //         ->symbols()     // يجب أن تحتوي على رموز (مثل @, $, !, %, *, ?, &)
-            //         ->uncompromised(), // (مهم جداً) يتأكد أن كلمة المرور لم تظهر في تسريبات بيانات سابقة
-            // ],
-            'password_confirmation' => ['required', 'same:password'], // Example: Password::defaults()
-            'agreeTerms' => ['accepted'],
+            'password_confirmation' => ['required', 'same:password'],
+            // 'agreeTerms' => ['accepted'],
 
         ];
         return  $rules;
@@ -64,6 +52,6 @@ class RegisterRequest extends MyRequest
 
     public function attributes()
     {
-        return trans('cms::auth.validation.register.attributes');
+        return trans('auth.register.attributes');
     }
 }

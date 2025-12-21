@@ -5,19 +5,39 @@ namespace App\Repositories\Eloquent;
 use App\Exceptions\CredentialsDoNotMatchException;
 use App\Models\User;
 use App\Repositories\Contracts\AuthRepositoryInterface;
+use App\Services\Auth\TwoFactorService;
 use App\Services\PasswordResetService;
-use App\Traits\FileManagerTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Traits\FileManagerTrait;
+use App\Traits\NotificationTrait;
+use Exception;
+use Kreait\Firebase\Auth as FirebaseAuth;
+use Kreait\Firebase\Factory;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class AuthRepository implements AuthRepositoryInterface
 {
     protected PasswordResetService $passwordResetService;
-    use FileManagerTrait;
+    protected TwoFactorService $twoFactorService;
+    protected FirebaseAuth $firebaseAuth;
 
-    public function __construct()
-    {
-        $this->passwordResetService = new PasswordResetService();
+    use FileManagerTrait;
+    use NotificationTrait;
+
+    public function __construct(
+        PasswordResetService $passwordResetService,
+        TwoFactorService $twoFactorService // Inject
+    ) {
+        $this->passwordResetService = $passwordResetService;
+        $this->twoFactorService = $twoFactorService;
+        try {
+            // $this->passwordResetService = new PasswordResetService();
+            $firebase = (new Factory())->withServiceAccount(config('firebase.projects.app.credentials'));
+            $this->firebaseAuth = $firebase->createAuth();
+        } catch (\Throwable $th) {
+        }
     }
 
     public function register(array $data)
@@ -28,7 +48,59 @@ class AuthRepository implements AuthRepositoryInterface
         return $user;
     }
 
-    public function login(array $data)
+    public function loginWithFirebase(string $idToken)
+    {
+        try {
+            // Verify the Firebase ID Token
+            $verifiedIdToken = $this->firebaseAuth->verifyIdToken($idToken);
+
+            $uid = $verifiedIdToken->claims()->get('sub');
+            $firebaseUser = $this->firebaseAuth->getUser($uid);
+
+            // Find the user in your database by email
+            $user = User::where('email', $firebaseUser->email)->first();
+
+            // If the user doesn't exist, you can create a new one.
+            if (!$user) {
+
+                $user = User::create([
+                    'name' => $firebaseUser->displayName ?? $firebaseUser->email,
+                    'email' => $firebaseUser->email,
+                    'password' => Hash::make(Str::random(16)), // Create a random password since Firebase handles it
+                ]);
+            }
+
+            // Create and return a Sanctum token for this user
+            $token = $user->createToken('api-token')->plainTextToken;
+
+            return [
+                'user'  => $user,
+                'token' => $token
+            ];
+        } catch (Exception $e) {
+            throw new \Exception('Invalid Firebase ID token.');
+        } catch (\Exception $e) {
+            throw $e;
+        }
+    }
+
+
+    public function subscribeToTopic($user, string $topicName)
+    {
+        if ($user->fcm_token) {
+            $this->subscribeToTopicHandler($topicName, $user->fcm_token);
+        } else {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                errorResponse(
+                    message: __('notifications.no_fcm_token_found'),
+                    state: 400
+                )
+            );
+        }
+    }
+
+
+    public function login(array $data, bool $shouldLoginSession = false)
     {
         $loginIdentifier = $data['login_identifier'];
 
@@ -42,13 +114,63 @@ class AuthRepository implements AuthRepositoryInterface
         // Fetch the user
         $user = User::where($field, $loginIdentifier)->first();
 
-        // Check credentials
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw new CredentialsDoNotMatchException(__('cms::auth.credentials_do_not_match'));
+        $applicationType = request()->header('X-Application');
+
+        try {
+
+            // Check if user exists
+            if (! $user) {
+                throw new CredentialsDoNotMatchException(__('auth.credentials_do_not_match'));
+            }
+
+            if (!$user->isAdmin && $applicationType == "admin") {
+                throw new CredentialsDoNotMatchException(__('auth.credentials_do_not_match'));
+            }
+
+            // Check if password matches
+            if (! Hash::check($data['password'], $user->password)) {
+                throw new CredentialsDoNotMatchException(__('auth.credentials_do_not_match'));
+            }
+
+
+            // Check if account is active
+            if ($user->is_active != true) {
+                throw new CredentialsDoNotMatchException(__('auth.account_not_active'));
+            }
+
+            // --- 2FA INTERCEPTION START ---
+            if ($user->two_fa_enabled) {
+                $response = $this->twoFactorService->handleLoginAttempt($user);
+
+                // Return specific structure to Controller
+                return [
+                    'requires_2fa' => true,
+                    'user_id' => $user->id, // Frontend needs this for the verify step
+                    'type' => $response['type'],
+                    'message' => $response['message']
+                ];
+            }
+        } catch (\Exception $e) {
+            throw $e;
         }
 
+        // --- 2FA INTERCEPTION END ---
+
         // Create Sanctum token
-        $token = $user->createToken('api-token')->plainTextToken;
+
+        $token = [
+            'token' => null,
+            'token_type' => null
+        ];
+
+        if ($shouldLoginSession) {
+            Auth::guard('web')->login($user);
+            $token['token_type'] = 'Cookie';
+            $token['token'] = request()->cookie('XSRF-TOKEN');
+        } else {
+            $token['token'] = $user->createToken('api-token');
+            $token['token_type'] = 'Bearer';
+        }
 
         return [
             'user'  => $user,
@@ -57,9 +179,49 @@ class AuthRepository implements AuthRepositoryInterface
     }
 
 
-    public function logout(Request $request)
+    /**
+     * New Method for 2FA Verification
+     */
+    public function verifyTwoFactor(array $data, bool $shouldLoginSession = false)
     {
-        $request->user()->tokens()->delete();
+        $user = User::find($data['user_id']); // Ideally use ID, or find by email again
+
+        if (!$user) {
+            throw new CredentialsDoNotMatchException(__('auth.credentials_do_not_match'));
+        }
+
+        $isValid = $this->twoFactorService->verifyLoginCode($user, $data['code']);
+
+        if (!$isValid) {
+            throw new CredentialsDoNotMatchException(__('auth.invalid_otp_code'));
+        }
+
+        if ($shouldLoginSession) {
+            Auth::guard('web')->login($user);
+            $token['token_type'] = 'Cookie';
+            $token['token'] = request()->cookie('XSRF-TOKEN');
+        } else {
+            $token['token'] = $user->createToken('api-token');
+            $token['token_type'] = 'Bearer';
+        }
+        // If valid, issue token
+        // $token = $user->createToken('api-token')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token
+        ];
+    }
+
+    public function logout(Request $request, bool $isSpa = false)
+    {
+        if ($isSpa) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        } else {
+            $request->user()->tokens()->delete();
+        }
 
         return true;
     }
@@ -71,48 +233,74 @@ class AuthRepository implements AuthRepositoryInterface
 
     public function sendResetLinkEmail(array $data)
     {
-        $email = $data['login_identifier'];
+        $loginIdentifier = $data['login_identifier'];
+
+        // Determine login field type
+        if (filter_var($loginIdentifier, FILTER_VALIDATE_EMAIL)) {
+            $field = 'email';
+        } else {
+            $field = 'mobile';
+        }
+
+        // Check if user exists in database before sending OTP
+        $user = User::where($field, $loginIdentifier)->first();
+
+        if (!$user) {
+            throw new CredentialsDoNotMatchException(__('auth.credentials_do_not_match'));
+        }
+
         $ip = request()->ip();
 
-        $this->passwordResetService->sendOtp($email, $ip);
+        $this->passwordResetService->sendOtp($loginIdentifier, $ip);
 
         return true;
     }
 
     public function resetpassword(array $data)
     {
-        $email = $data['login_identifier'];
+        $loginIdentifier = $data['login_identifier'];
         $otp = $data['otp'];
         $newpassword = $data['password'];
 
-        $this->passwordResetService->validateOtp($email, $otp);
-        $this->passwordResetService->resetpassword($email, $newpassword);
+        $this->passwordResetService->validateOtp($loginIdentifier, $otp);
+        $this->passwordResetService->resetpassword($loginIdentifier, $newpassword);
 
         return true;
     }
 
     public function updateProfile(array $data)
     {
-        $user = User::find($data['id'] ?? null);
+        $model = User::find($data['id'] ?? null);
 
-        if (!$user) {
-            throw new \Exception(__('cms::auth.profile_update_failed'));
+        if (!$model) {
+            throw new \Exception(__('auth.profile_update_failed'));
         }
+        $hasOldImage = !is_null($model->image);
+        if (isset($data['image'])) {
+            // new or update
+            $fileName = $this->proceedImage(file: $data['image'], oldFileName: $model->image);
+            $data['image'] = $fileName;
+        } else if ($hasOldImage == true && array_key_exists('delete_image', $data) && $data['delete_image'] == true) {
+            // delete image.
+            $this->proceedImageDelete($model->image);
+            $data['image'] = null;
+        }
+
 
         if (array_key_exists('password', $data)) {
             $data['password'] = Hash::make($data['password']);
         }
-        $user->fill($data);
-        $user->save();
-        return $user;
+        $model->fill($data);
+        $model->save();
+        return $model;
     }
 
     public function verifyOtp(array $data)
     {
-        $email = $data['login_identifier'];
+        $loginIdentifier = $data['login_identifier'];
         $otp = $data['otp'];
 
-        $this->passwordResetService->validateOtp($email, $otp);
+        $this->passwordResetService->validateOtp($loginIdentifier, $otp);
 
         return true;
     }
@@ -127,7 +315,7 @@ class AuthRepository implements AuthRepositoryInterface
      */
     public function updateUserAvatar($file, User $user): string
     {
-        $folderPath = 'users';
+        $folderPath = USERS_IMAGE_NAME;
 
         // Delete the old image if it exists
         if ($user->image) {
@@ -157,7 +345,7 @@ class AuthRepository implements AuthRepositoryInterface
             return; // Nothing to delete
         }
 
-        $folderPath = 'users';
+        $folderPath = USERS_IMAGE_NAME;
 
         // Delete the file from storage
         $this->deleteFile(filePath: $folderPath . '/' . $user->image, disk: 'public');
@@ -169,7 +357,7 @@ class AuthRepository implements AuthRepositoryInterface
 
     public function proceedImage($file, string|null $oldFileName = null): bool|string
     {
-        $folderPath = 'users';
+        $folderPath = USERS_IMAGE_NAME;
         if ($oldFileName) {
             $image =  $this->updateFile(dir: $folderPath . '/', oldFile: $oldFileName, file: $file, disk: 'public');
         } else {
@@ -180,7 +368,7 @@ class AuthRepository implements AuthRepositoryInterface
 
     public function proceedImageDelete($file, string|null $oldFileName = null)
     {
-        $folderPath = 'users';
+        $folderPath = USERS_IMAGE_NAME;
         return  $this->deleteFile(filePath: $folderPath . '/' . $oldFileName, disk: 'public');
     }
 }

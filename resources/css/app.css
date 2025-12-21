@@ -1,11 +1,171 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@config "../../tailwind.config.js";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* ============================================= */
+/*          1. Variables & Base Styles           */
+/* ============================================= */
+:root {
+  --al-maher-blue: #003f5c;
+  --al-maher-green: #009688;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  font-family: 'Tajawal', sans-serif;
+  color: #1a202c;
+  /* text-dark */
+  overflow-x: hidden;
+}
+
+
+
+
+/* ============================================= */
+/*                2. Reusable Components         */
+/* ============================================= */
+
+/* General Section Title with Underline */
+.section-title::after {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 4px;
+  bottom: -1rem;
+  /* Adjust as needed */
+  right: 50%;
+  transform: translateX(50%);
+  background: var(--al-maher-green);
+  border-radius: 2px;
+}
+
+/* Main Call-to-Action Button */
+.btn-primary {
+  @apply bg-green-600 text-white px-6 py-2.5 rounded-full font-semibold transition-colors hover:bg-green-700;
+}
+
+/* Secondary Button (e.g., "Learn More") */
+.btn-secondary {
+  @apply font-semibold text-lg text-green-700 transition-colors hover:text-green-900;
+}
+
+
+/* ============================================= */
+/*                   3. Header                   */
+/* ============================================= */
+#main-header {
+  transition: transform 0.3s ease-in-out;
+}
+
+#main-header.hide-header {
+  transform: translateY(-100%);
+}
+
+/* Desktop Navigation Links */
+.nav-link {
+  @apply relative pb-2 font-medium text-gray-900;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--al-maher-green);
+  transition: width 0.3s ease-in-out;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--al-maher-green);
+}
+
+/* Mobile Menu (Drawer) */
+#mobile-menu-drawer {
+  transform: translateX(100%);
+  transition: transform 0.4s ease;
+}
+
+#mobile-menu-drawer.is-open {
+  transform: translateX(0);
+}
+
+#menu-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease;
+}
+
+#menu-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* ============================================= */
+/*                   4. Footer                   */
+/* ============================================= */
+footer .footer-link {
+  @apply text-gray-400 transition-colors hover:text-white;
+}
+
+footer .social-link {
+  @apply text-gray-400 transition-colors hover:text-white;
+}
+
+/* ============================================= */
+/*                 5. Animations                 */
+/* ============================================= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+/* For elements that animate on scroll */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.animate-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================= */
+/*              6. Back to Top Button            */
+/* ============================================= */
+/* #back-to-top-btn {
+  @apply invisible opacity-0 fixed bottom-6 left-6 bg-green-600 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl transition-all duration-300 ease-in-out;
+}
+
+#back-to-top-btn.visible {
+  @apply visible opacity-100;
+}
+
+#back-to-top-btn:hover {
+  @apply bg-green-700 scale-110;
+} */

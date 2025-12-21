@@ -33,11 +33,11 @@ class LoginRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.login.messages');
+        return trans('auth.login.messages');
     }
 
     public function attributes()
     {
-        return trans('cms::auth.validation.login.attributes');
+        return trans('auth.login.attributes');
     }
 }

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>تسجيل دخول SPA</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+        <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; }
+        .logs { direction: ltr; font-family: monospace; font-size: 13px; max-height: 200px; overflow-y: auto; }
+    </style>
+    </head>
+    <body class="flex items-center justify-center min-h-screen p-4">
+
+        <div
+            class="w-full max-w-md bg-white rounded-lg shadow-xl overflow-hidden">
+
+            <div class="bg-blue-600 p-4 text-white text-center">
+                <h1 class="text-xl font-bold">نظام SPA للمصادقة</h1>
+                <p class="text-blue-200 text-sm">Laravel Sanctum Cookie Auth</p>
+            </div>
+
+            <div class="p-6">
+
+                <div id="login-section">
+                    <div class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-gray-700 text-sm font-bold mb-2">البريد
+                                الإلكتروني / المعرف</label>
+                            <input type="text" id="email"
+                                value="test@test.com"
+                                class="w-full border rounded px-3 py-2 focus:outline-none focus:border-blue-500 bg-gray-50">
+                        </div>
+                        <div>
+                            <label
+                                class="block text-gray-700 text-sm font-bold mb-2">كلمة
+                                المرور</label>
+                            <input type="password" id="password"
+                                value="123456789"
+                                class="w-full border rounded px-3 py-2 focus:outline-none focus:border-blue-500 bg-gray-50">
+                        </div>
+                        <button onclick="handleLogin()" id="login-btn"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                            تسجيل الدخول
+                        </button>
+                    </div>
+                </div>
+
+                <div id="user-section" class="hidden text-center space-y-4">
+                    <div
+                        class="bg-green-50 text-green-700 p-3 rounded border border-green-200">
+                        ✅ تم تسجيل الدخول بنجاح
+                    </div>
+
+                    <div
+                        class="text-left bg-gray-50 p-3 rounded border text-sm">
+                        <p><strong>الاسم:</strong> <span
+                                id="user-name">...</span></p>
+                        <p><strong>البريد:</strong> <span
+                                id="user-email">...</span></p>
+                        <p><strong>ID:</strong> <span
+                                id="user-id">...</span></p>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="fetchUser()"
+                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded text-sm">جلب
+                            البيانات مجدداً</button>
+                        <button onclick="handleLogout()"
+                            class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded text-sm">تسجيل
+                            الخروج</button>
+                    </div>
+                </div>
+
+                <div id="error-msg"
+                    class="hidden mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative text-sm"></div>
+
+            </div>
+
+            <div
+                class="bg-gray-900 text-green-400 p-4 border-t border-gray-700">
+                <div class="flex justify-between items-center mb-2">
+                    <span
+                        class="text-xs uppercase font-bold text-gray-500">Console
+                        Logs</span>
+                    <button
+                        onclick="document.getElementById('logs').innerHTML=''"
+                        class="text-xs text-gray-500 hover:text-white">مسح</button>
+                </div>
+                <div id="logs" class="logs space-y-1">
+                    <div>> جاهز للاتصال...</div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        // --- إعدادات النظام ---
+        // const API_BASE_URL = 'http://127.0.0.1:8000'; // رابط الباك اند
+        const API_BASE_URL = 'http://192.168.10.99:88/pma_project/public'; // رابط الباك اند
+        
+        // --- إعداد Axios للـ SPA ---
+        axios.defaults.baseURL = API_BASE_URL;
+        axios.defaults.withCredentials = true; // أهم سطر: يسمح بتبادل الكوكيز
+        axios.defaults.headers.common['Accept'] = 'application/json';
+
+        // --- الدوال المنطقية ---
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+
+            resetUI();
+            setLoading(true);
+
+            try {
+                // 1. طلب CSRF Cookie (إجباري في Sanctum SPA)
+                log('⏳ جاري طلب CSRF Cookie...');
+                await axios.get('/sanctum/csrf-cookie');
+                log('✅ تم استلام CSRF Cookie');
+
+                // 2. طلب تسجيل الدخول
+                log('⏳ جاري إرسال بيانات الدخول...');
+                const response = await axios.post('/api/auth/login', {
+                    login_identifier: email,
+                    password: password
+                });
+
+                log('✅ نجح الدخول!', response.data);
+
+                // 3. عرض البيانات
+                const user = response.data.data.user;
+                showUser(user);
+
+            } catch (error) {
+                console.error(error);
+                log('❌ فشل الدخول', error.response?.data || error.message);
+                showError(error.response?.data?.message || 'حدث خطأ غير متوقع');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function fetchUser() {
+            log('⏳ جاري طلب بيانات المستخدم (/api/auth/user)...');
+            try {
+                // لاحظ: لا نرسل Token، المتصفح يرسل الكوكيز تلقائياً
+                const response = await axios.get('/api/auth/user'); 
+                log('✅ تم استلام البيانات', response.data);
+                showUser(response.data.data.user); // تحديث الواجهة
+            } catch (error) {
+                log('❌ فشل جلب المستخدم', error.response?.status);
+                if (error.response?.status === 401) {
+                    handleLogout(); // الجلسة انتهت
+                }
+            }
+        }
+
+        async function handleLogout() {
+            log('⏳ جاري تسجيل الخروج...');
+            try {
+                await axios.post('/api/auth/logout');
+                log('✅ تم الخروج بنجاح');
+            } catch (error) {
+                log('⚠️ خطأ أثناء الخروج (ربما الجلسة منتهية أصلاً)');
+            } finally {
+                // إعادة الواجهة للوضع الافتراضي
+                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('user-section').classList.add('hidden');
+            }
+        }
+
+        // --- دوال مساعدة للواجهة (Helpers) ---
+
+        function showUser(user) {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('user-section').classList.remove('hidden');
+            
+            document.getElementById('user-name').textContent = user.name || (user.first_name + ' ' + user.last_name);
+            document.getElementById('user-email').textContent = user.email;
+            document.getElementById('user-id').textContent = user.id;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function resetUI() {
+            document.getElementById('error-msg').classList.add('hidden');
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('login-btn');
+            if (isLoading) {
+                btn.disabled = true;
+                btn.textContent = 'جاري الاتصال...';
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'تسجيل الدخول';
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function log(msg, data = null) {
+            const logsDiv = document.getElementById('logs');
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false});
+            let html = `<div class="border-b border-gray-800 pb-1 mb-1">
+                <span class="text-gray-500">[${time}]</span> ${msg}
+            </div>`;
+            
+            if (data) {
+                html += `<pre class="text-xs text-gray-400 overflow-x-auto bg-black p-1 rounded">${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            logsDiv.innerHTML = html + logsDiv.innerHTML;
+        }
+    </script>
+    </body>
+</html>

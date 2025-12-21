@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@config "../../../tailwind.config.js";
+
+
+/* ============================================= */
+/*           1. Filter Tab Buttons               */
+/* ============================================= */
+.filter-tab-btn {
+    @apply block px-6 py-2 rounded-full border font-semibold cursor-pointer transition-all whitespace-nowrap;
+    @apply border-gray-300 text-gray-600 hover:bg-gray-200 !w-auto;
+}
+
+/* Default state */
+/* .filter-tab-btn {
+    @apply border-gray-300 text-gray-600 hover:bg-gray-200;
+} */
+
+/* Active state */
+.filter-tab-btn.active {
+    @apply bg-al-maher-green text-white border-al-maher-green;
+    @apply shadow-[0_4px_14px_rgba(0,150,136,0.3)];
+    @apply hover:bg-al-maher-green; /* لمنع تغيير اللون عند التحويم وهو نشط */
+}
+
+
+/* Remove hover effect when active */
+.filter-tab-btn.active:hover {
+    @apply bg-al-maher-green;
+}
+
+/* ============================================= */
+/*        2. Loading & State Indicators          */
+/* ============================================= */
+/* #loader,
+#no-results,
+#end-of-results {
+    display: none;
+} */
+
+/* Let's make the loader spin */
+#loader i {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Style for the "Check for new" button */
+#check-new-btn:disabled {
+    @apply bg-blue-400 cursor-wait;
+}

@@ -38,11 +38,11 @@ class UpdatePasswordRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.update_password.messages');
+        return trans('auth.update_password.messages');
     }
 
     public function attributes()
     {
-        return trans('cms::auth.validation.update_password.attributes');
+        return trans('auth.update_password.attributes');
     }
 }

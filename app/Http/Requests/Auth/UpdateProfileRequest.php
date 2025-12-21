@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\MyRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends MyRequest
@@ -21,21 +22,24 @@ class UpdateProfileRequest extends MyRequest
         return [
             'first_name' => ['string', 'max:255', $name_validation_rule],
             'last_name' =>  ['string', 'max:255', $name_validation_rule],
+            'address' => ['string'],
+            'email' => ['email', 'max:255', Rule::unique('users', 'email')->ignore($userId, 'id')],
             'mobile' => [
                 Rule::unique('users', 'mobile')->ignore($userId, 'id'),
                 'phone:INTERNATIONAL'
             ],
             'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'password' => [
-                // 'uncompromised'
-                // 'min:8',
-                // 'regex:/[a-z]/',
-                // 'regex:/[A-Z]/',
-                // 'regex:/[0-9]/',
-                // 'regex:/[@$!%*?&]/'
+            'password' => [],
+            'current_password' => [
+                'required_with:password',
+                function ($attribute, $value, $fail) {
+                    if (!Hash::check($value, Auth::user()->password)) {
+                        $fail(__('validation.current_password'));
+                    }
+                }
             ],
             'password_confirmation' => ['same:password'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'image' => ['nullable', 'image', 'file'],
             'delete_image' => [
                 'nullable',
                 Rule::in([true, false, 1, 0, 'true', 'false']),
@@ -45,11 +49,11 @@ class UpdateProfileRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.update_profile.messages');
+        return trans('auth.update_profile.messages');
     }
 
     public function attributes()
     {
-        return trans('cms::auth.validation.update_profile.attributes');
+        return trans('auth.update_profile.attributes');
     }
 }

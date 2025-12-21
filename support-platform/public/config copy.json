@@ -1,0 +1,32 @@
+{
+    "baseUrl": "http://192.168.10.99:88/pma_project/public/api",
+    "authMethod": "token",
+    "defaultLanguage": "ar",
+    "supportedLanguages": [
+        "ar",
+        "en"
+    ],
+    "theme": {
+        "default": "light",
+        "themes": {
+            "light": {
+                "--color-primary": "#2563eb",
+                "--color-primary-hover": "#1d4ed8",
+                "--color-secondary": "#f59e0b",
+                "--color-background": "#ffffff",
+                "--color-surface": "#f3f4f6",
+                "--color-text-main": "#111827",
+                "--color-text-secondary": "#6b7280"
+            },
+            "dark": {
+                "--color-primary": "#3b82f6",
+                "--color-primary-hover": "#60a5fa",
+                "--color-secondary": "#fbbf24",
+                "--color-background": "#111827",
+                "--color-surface": "#1f2937",
+                "--color-text-main": "#f9fafb",
+                "--color-text-secondary": "#9ca3af"
+            }
+        }
+    }
+}

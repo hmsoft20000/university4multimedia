@@ -78,12 +78,20 @@ return [
     |
     */
 
+    // 'locales' => explode(',', env('APP_LOCALES')),
+
     'locale' => env('APP_LOCALE', 'en'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
+    'locales' => [
+        'en' => 'English',
+        'ar' => 'العربية',
+        // Add other supported locales here
+    ],
+    'fallback_locale' => 'en', // Or your primary default language
     /*
     |--------------------------------------------------------------------------
     | Encryption Key
@@ -101,7 +109,7 @@ return [
 
     'previous_keys' => [
         ...array_filter(
-            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
+            explode(',', env('APP_PREVIOUS_KEYS', ''))
         ),
     ],
 

@@ -18,7 +18,7 @@ class ForgotPasswordRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.forgot_password.messages');
+        return trans('auth.forgot_password.messages');
     }
 
     /**
@@ -29,7 +29,10 @@ class ForgotPasswordRequest extends MyRequest
     public function rules()
     {
         $rules = [
-            'login_identifier' => 'required|string',
+            'login_identifier' => [
+                'required',
+                'string',
+            ],
 
         ];
         return  $rules;
@@ -37,6 +40,6 @@ class ForgotPasswordRequest extends MyRequest
 
     public function attributes()
     {
-        return trans('cms::auth.validation.forgot_password.attributes');
+        return trans('auth.forgot_password.attributes');
     }
 }

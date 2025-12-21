@@ -1,15 +1,24 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import path from 'path';
+import tailwindcss from '@tailwindcss/vite';
+import glob from 'fast-glob';
+
+function getInputFiles() {
+    return [
+        'resources/css/app.css',
+        ...glob.sync('resources/css/app/*.css'),
+
+        'resources/js/app.js',
+        ...glob.sync('resources/js/**/main.js'),
+    ];
+}
 
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/ts/app.ts'],
+            input: getInputFiles(),
             refresh: true,
         }),
+        tailwindcss(),
     ],
-    resolve: {
-        alias: { '@': path.resolve(__dirname, 'resources') },
-    },
 });

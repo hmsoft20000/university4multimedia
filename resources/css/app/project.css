@@ -1,0 +1,16 @@
+ :root {
+     --al-maher-blue: #003f5c;
+     --al-maher-green: #009688;
+ }
+
+ * {
+     font-family: 'Tajawal', sans-serif;
+ }
+
+ body {
+     background-color: #ffffff;
+ }
+
+ .brand-text {
+     color: var(--al-maher-green);
+ }

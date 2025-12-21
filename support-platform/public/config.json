@@ -1,0 +1,48 @@
+{
+    "baseUrl": "http://localhost/pma_project/public/api",
+    "authMethod": "token",
+    "defaultLanguage": "ar",
+    "supportedLanguages": [
+        "ar",
+        "en"
+    ],
+    "theme": {
+        "default": "light",
+        "themes": {
+            "light": {
+                "--color-primary": "#2563eb",
+                "--color-primary-hover": "#1d4ed8",
+                "--color-bg-main": "#f3f4f6",
+                "--color-bg-paper": "#ffffff",
+                "--color-text-main": "#111827",
+                "--color-text-secondary": "#6b7280",
+                "--color-border": "#e5e7eb",
+                "--color-blue-soft": "#eff6ff",
+                "--color-blue-text": "#1d4ed8",
+                "--color-orange-soft": "#fff7ed",
+                "--color-orange-text": "#c2410c",
+                "--color-red-soft": "#fef2f2",
+                "--color-red-text": "#b91c1c",
+                "--color-green-soft": "#f0fdf4",
+                "--color-green-text": "#15803d"
+            },
+            "dark": {
+                "--color-primary": "#3b82f6",
+                "--color-primary-hover": "#60a5fa",
+                "--color-bg-main": "#0f172a",
+                "--color-bg-paper": "#1e293b",
+                "--color-text-main": "#f9fafb",
+                "--color-text-secondary": "#9ca3af",
+                "--color-border": "#334155",
+                "--color-blue-soft": "rgba(59, 130, 246, 0.15)",
+                "--color-blue-text": "#60a5fa",
+                "--color-orange-soft": "rgba(249, 115, 22, 0.15)",
+                "--color-orange-text": "#fb923c",
+                "--color-red-soft": "rgba(239, 68, 68, 0.15)",
+                "--color-red-text": "#f87171",
+                "--color-green-soft": "rgba(34, 197, 94, 0.15)",
+                "--color-green-text": "#4ade80"
+            }
+        }
+    }
+}

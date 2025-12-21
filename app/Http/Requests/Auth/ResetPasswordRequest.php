@@ -18,7 +18,7 @@ class ResetPasswordRequest extends MyRequest
 
     public function messages()
     {
-        return trans('cms::auth.validation.reset_password.messages');
+        return trans('auth.reset_password.messages');
     }
 
     /**
@@ -29,9 +29,9 @@ class ResetPasswordRequest extends MyRequest
     public function rules()
     {
         $rules = [
-            'email' => ['required', 'string'],
-            'token' => ['required'],
-            'password' => ['required', 'uncompromised'],
+            'login_identifier' => ['required', 'string'],
+            'otp' => ['required'],
+            'password' => ['required'],
             'password_confirmation' => ['required', 'same:password'],
 
         ];
@@ -40,6 +40,6 @@ class ResetPasswordRequest extends MyRequest
 
     public function attributes()
     {
-        return trans('cms::auth.validation.reset_password.attributes');
+        return trans('auth.reset_password.attributes');
     }
 }

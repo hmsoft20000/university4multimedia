@@ -1,0 +1,88 @@
+{
+    "show_in_footer": false,
+    "show_in_header": false,
+    "is_active": true,
+    "locales": [
+        {
+            "locale": "en",
+            "title": "test portfolio",
+            "slug": "test-portfolio",
+            "short_content": "",
+            "content": "",
+            "meta_title": "",
+            "meta_description": "",
+            "meta_keywords": ""
+        },
+        {
+            "locale": "ar",
+            "title": "مشروع تجريبي",
+            "slug": "mshrwa-tjryby",
+            "short_content": "<p>هذا&nbsp; مشروع تجريبي وهذا&nbsp; النص&nbsp; المختصر</p>",
+            "content": "<p>مرحبا بكم في هذا&nbsp; المشروع المبتكر&nbsp; والعصري هذا&nbsp; هو النص&nbsp; الطويل الذي يعبر هن المشروع</p>",
+            "meta_title": "عنوان mete",
+            "meta_description": "وصف meta",
+            "meta_keywords": "مشروع,عصري,مبتكر,فريد,حديث"
+        }
+    ],
+    "category_ids": [
+        1,
+        2
+    ],
+    "feature_ids": [
+        3,
+        4
+    ],
+    "keywords": [
+        "111",
+        "151",
+        "515يسسيب",
+        "يسبسيبسيب",
+        "سيهتسير\\",
+        "سيرتيخخ"
+    ],
+    "attribute_values": [
+        {
+            "attribute_id": 1,
+            "locale": "ar",
+            "value": "خخخ"
+        },
+        {
+            "attribute_id": 3,
+            "locale": null,
+            "value": "2025-08-03"
+        },
+        {
+            "attribute_id": 4,
+            "locale": "ar",
+            "value": "1"
+        },
+        {
+            "attribute_id": 5,
+            "locale": "ar",
+            "value": "2"
+        },
+        {
+            "attribute_id": 6,
+            "locale": "ar",
+            "value": "3"
+        },
+        {
+            "attribute_id": 7,
+            "locale": "ar",
+            "value": "4"
+        },
+        {
+            "attribute_id": 2,
+            "locale": "ar",
+            "value": "5"
+        },
+        {
+            "attribute_id": 8,
+            "locale": null,
+            "value": [
+                "12",
+                "13"
+            ]
+        }
+    ]
+}

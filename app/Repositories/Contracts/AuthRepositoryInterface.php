@@ -8,9 +8,9 @@ interface AuthRepositoryInterface
 {
     public function register(array $data);
 
-    public function login(array $data);
+    public function login(array $data, bool $shouldLoginSession = false);
 
-    public function logout(Request $request);
+    public function logout(Request $request, bool $isSpa = false);
 
     public function user(Request $request);
 
@@ -21,4 +21,8 @@ interface AuthRepositoryInterface
     public function updateProfile(array $data);
 
     public function verifyOtp(array $data);
+
+    public function loginWithFirebase(string $idToken);
+
+    public function verifyTwoFactor(array $data);
 }

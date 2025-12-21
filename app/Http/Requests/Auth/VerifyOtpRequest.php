@@ -20,8 +20,8 @@ class VerifyOtpRequest extends MyRequest
     public function rules()
     {
         return [
-            'otp' => ['required', 'string'],
-            'login_identifier' => 'required|email|exists:users,email',
+            'otp' => ['required'],
+            'login_identifier' => 'required',
         ];
     }
 
@@ -35,13 +35,13 @@ class VerifyOtpRequest extends MyRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
-            $email = $this->input('Identity');
-            $otp = $this->input('Otp');
+            $loginIdentifier = $this->input('login_identifier');
+            $otp = $this->input('otp');
 
             try {
-                $this->passwordResetService->validateOtp($email, $otp);
+                $this->passwordResetService->validateOtp($loginIdentifier, $otp);
             } catch (\Exception $e) {
-                $validator->errors()->add('Otp', $e->getMessage());
+                $validator->errors()->add('otp', $e->getMessage());
             }
         });
     }
@@ -49,11 +49,11 @@ class VerifyOtpRequest extends MyRequest
     public function messages()
     {
 
-        return trans('cms::auth.validation.verify_otp.messages');
+        return trans('auth.verify_otp.messages');
     }
 
     public function attributes()
     {
-        return trans('cms::auth.validation.verify_otp.attributes');
+        return trans('auth.verify_otp.attributes');
     }
 }
